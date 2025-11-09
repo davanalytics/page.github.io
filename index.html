@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>DavAnalytics · Datos que impulsan decisiones</title>
+
+  <!-- Tipografía -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#F6F9FB;
+      --card:#FFFFFF;
+      --text:#0f1724;
+      --muted:#667085;
+      --accent:#00B8D9;        /* cian */
+      --dark:#0A1A2F;          /* azul oscuro */
+      --radius:16px;
+      --shadow: 0 8px 28px rgba(10, 26, 47, .08);
+      --glass: rgba(255,255,255,0.6);
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0; font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background:var(--bg); color:var(--text); -webkit-font-smoothing:antialiased;
+      line-height:1.5;
+    }
+
+    /* NAV */
+    .nav{
+      position:sticky; top:0; z-index:60; backdrop-filter: blur(6px);
+      background:linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.75));
+      border-bottom: 1px solid rgba(10,26,47,0.04);
+    }
+    .nav__inner{
+      max-width:1180px; margin:auto; display:flex; gap:18px; align-items:center;
+      padding:12px 20px;
+    }
+    .brand{display:flex; align-items:center; gap:12px; text-decoration:none}
+    .brand img{height:40px; width:auto}
+    .brand__name{font-weight:700; color:var(--dark); letter-spacing:.2px; font-size:1.05rem}
+    .nav__links{margin-left:auto; display:flex; gap:14px; align-items:center}
+    .nav__links a{ text-decoration:none; color:var(--muted); font-weight:600; font-size:.95rem }
+    .nav__links a:hover{color:var(--dark)}
+
+    /* Container */
+    .wrap{max-width:1180px; margin:auto; padding:0 20px}
+
+    /* HERO */
+    .hero{
+      padding:72px 0 46px; background: linear-gradient(180deg, #ffffff 0%, #f3f7fb 100%);
+    }
+    .hero__grid{
+      display:grid; grid-template-columns:1fr .9fr; gap:36px; align-items:center;
+    }
+    .hero h1{
+      font-size:clamp(28px,5vw,44px); margin:0 0 12px; color:var(--dark); line-height:1.04;
+    }
+    .hero p{margin:0 0 18px; color:var(--muted); font-size:1.03rem}
+    .ctas{display:flex; gap:12px; flex-wrap:wrap}
+    .btn{
+      display:inline-block; padding:12px 18px; border-radius:12px; font-weight:700; text-decoration:none;
+      box-shadow:var(--shadow);
+    }
+    .btn--primary{ background: linear-gradient(90deg,var(--accent), #00E0FF); color:var(--dark) }
+    .btn--ghost{ background:transparent; border:2px solid var(--accent); color:var(--dark) }
+
+    .hero__card{
+      background:linear-gradient(180deg, rgba(255,255,255,1), rgba(255,255,255,0.98));
+      border-radius:var(--radius); padding:20px; box-shadow:var(--shadow);
+      border:1px solid rgba(10,26,47,0.03);
+    }
+    .hero__list{list-style:none; margin:12px 0 0; padding:0}
+    .hero__list li{display:flex; gap:12px; align-items:flex-start; margin:10px 0; color:#253043}
+    .pill{display:inline-block; background:rgba(0,184,217,0.1); color:var(--accent); padding:6px 10px; border-radius:999px; font-weight:700; font-size:.85rem}
+
+    /* Secciones */
+    .section{padding:56px 0}
+    .sec-title{font-size:clamp(20px,3.6vw,30px); margin:0 0 8px; color:var(--dark); text-align:center}
+    .sec-sub{ text-align:center; color:var(--muted); margin:0 auto 28px; max-width:760px }
+
+    /* Grid servicios */
+    .grid{
+      display:grid; gap:20px;
+      grid-template-columns: repeat(3, 1fr);
+    }
+    @media (max-width:960px){ .hero__grid{grid-template-columns:1fr} .grid{grid-template-columns:repeat(2,1fr)} }
+    @media (max-width:640px){ .grid{grid-template-columns:1fr} .nav__links{display:none} }
+
+    .card{
+      background:var(--card); border-radius:14px; padding:20px; box-shadow:var(--shadow);
+      border:1px solid rgba(10,26,47,0.03);
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .card:hover{ transform:translateY(-6px); box-shadow:0 20px 48px rgba(10,26,47,.09) }
+    .card h3{margin:0 0 8px; color:var(--dark)}
+    .card p{margin:0; color:var(--muted)}
+
+    /* Paquetes / Pricing */
+    .pricing{ grid-template-columns:repeat(3,1fr) }
+    .tier{ display:flex; flex-direction:column; justify-content:space-between; height:100% }
+    .price{ font-size:28px; font-weight:800; color:var(--accent); margin:8px 0 }
+    .features{ padding-left:16px; color:#233040; margin:10px 0 0 }
+
+    /* Projects / portfolio */
+    .projects{ display:grid; grid-template-columns:repeat(2,1fr); gap:18px }
+    .project{
+      display:flex; gap:14px; align-items:center; padding:16px; border-radius:12px; background:linear-gradient(180deg,#fff,#fbfdff);
+      border:1px solid rgba(10,26,47,0.03); box-shadow:var(--shadow);
+    }
+    .project .meta{font-size:.92rem; color:var(--muted)}
+    .project h4{margin:0; color:var(--dark)}
+
+    /* About */
+    .about{ display:grid; grid-template-columns:1fr .7fr; gap:28px; align-items:center }
+    .kicker{color:var(--accent); font-weight:800; letter-spacing:.06em; text-transform:uppercase; font-size:.8rem}
+
+    /* Contact */
+    .contacto {
+      display:flex; justify-content:center; padding:42px 20px 80px;
+    }
+    .contacto-container{
+      background:linear-gradient(180deg,#ffffff,#f7fbff); padding:26px; border-radius:14px; text-align:center;
+      box-shadow:var(--shadow); border:1px solid rgba(10,26,47,0.03);
+    }
+    .contacto-container p{color:var(--muted); margin:8px 0}
+    .btn-contact{ display:inline-block; padding:12px 18px; border-radius:10px; background:var(--accent); color:var(--dark); font-weight:700; text-decoration:none; margin-top:12px }
+
+    footer{ text-align:center; padding:18px 12px; color:var(--muted); font-size:.95rem; border-top:1px solid rgba(10,26,47,0.03) }
+
+    /* Utilities */
+    .small{font-size:.92rem; color:var(--muted)}
+    .badge{display:inline-block; background:rgba(10,26,47,.04); color:var(--muted); padding:6px 10px; border-radius:8px; font-weight:600; font-size:.85rem}
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav class="nav" aria-label="Navegación principal">
+    <div class="nav__inner wrap">
+      <a class="brand" href="#inicio" aria-label="Ir al inicio">
+        <!-- Replace src with your logo path (SVG recommended) -->
+        <img src="img/davanalytics-logo.svg" alt="DavAnalytics logo" onerror="this.style.display='none'">
+        <div class="brand__name">DavAnalytics</div>
+      </a>
+
+      <div class="nav__links" role="navigation" aria-label="Enlaces">
+        <a href="#servicios">Servicios</a>
+        <a href="#paquetes">Paquetes</a>
+        <a href="#proyectos">Proyectos</a>
+        <a href="#sobre">Sobre</a>
+        <a href="#contacto">Contacto</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header id="inicio" class="hero">
+    <div class="wrap hero__grid">
+      <div>
+        <span class="pill">Laboratorio de Analítica • Python • BI</span>
+        <h1>Transformamos datos en decisiones inteligentes</h1>
+        <p>DavAnalytics diseña soluciones de analítica y automatización para PYMES: análisis estadístico, modelos predictivos aplicados, pipelines reproducibles y dashboards profesionales que facilitan decisiones concretas y medibles.</p>
+
+        <div class="ctas" style="margin-bottom:12px">
+          <a class="btn btn--primary" href="#paquetes">Solicitar propuesta</a>
+          <a class="btn btn--ghost" href="#proyectos">Ver proyectos</a>
+        </div>
+
+        <div class="small"><strong>Servicios:</strong> Python • SQL • Power BI • Modelos predictivos • Automatización de reportes</div>
+      </div>
+
+      <aside class="hero__card" aria-hidden="false">
+        <strong>Oferta rápida</strong>
+        <ul class="hero__list">
+          <li><strong>Diagnóstico gratuito</strong> (30 min) para mapear oportunidades de datos</li>
+          <li><strong>Entrega en sprint</strong> (prototipo mínimo viable en 7–14 días)</li>
+          <li><strong>Soporte y capacitación</strong> para tu equipo en el uso de dashboards y scripts</li>
+          <li><strong>Entrega reproducible</strong> (repositorio Git, documentación y notebook)</li>
+        </ul>
+        <div style="margin-top:14px" class="badge">Colombia · Servicios remotos y on-site</div>
+      </aside>
+    </div>
+  </header>
+
+  <!-- SERVICIOS -->
+  <section id="servicios" class="section">
+    <div class="wrap">
+      <h2 class="sec-title">Servicios</h2>
+      <p class="sec-sub">Soluciones técnicas orientadas a resultados — desde la exploración hasta la producción y la autonomía del cliente.</p>
+
+      <div class="grid" role="list">
+        <article class="card" role="listitem">
+          <h3>Análisis Exploratorio & Estadística</h3>
+          <p>Perfilado de datos, detección de sesgos, pruebas estadísticas, análisis de correlaciones y segmentación para entender tu negocio.</p>
+        </article>
+
+        <article class="card" role="listitem">
+          <h3>Dashboards & BI</h3>
+          <p>Dashboards interactivos en Power BI o Looker Studio: KPIs, alertas y reportes automatizados que tus equipos realmente usarán.</p>
+        </article>
+
+        <article class="card" role="listitem">
+          <h3>Modelos Predictivos</h3>
+          <p>Regresiones, series de tiempo y modelos supervisados para pronóstico de demanda, churn y optimización de inventario.</p>
+        </article>
+
+        <article class="card" role="listitem">
+          <h3>Integración & Pipelines</h3>
+          <p>Conexión de bases de datos SQL, ingestion automatizada, ETL reproducible y despliegue de scripts en entornos productivos.</p>
+        </article>
+
+        <article class="card" role="listitem">
+          <h3>Automatización de Reportes</h3>
+          <p>Scripts y workflows para generación y distribución automática de reportes periódicos (Excel, PDF, Power BI refresh).</p>
+        </article>
+
+        <article class="card" role="listitem">
+          <h3>Capacitación Técnica</h3>
+          <p>Talleres y mentoría en Python, SQL y Power BI para que tu equipo gane autonomía en analítica aplicada.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAQUETES -->
+  <section id="paquetes" class="section" style="padding-top:36px">
+    <div class="wrap">
+      <h2 class="sec-title">Paquetes pensados para crecimiento</h2>
+      <p class="sec-sub">Escoge según el nivel de madurez de tus datos y tus objetivos. Todos los paquetes incluyen sesión de diagnóstico y plan de acción.</p>
+
+      <div class="grid pricing" style="margin-top:18px">
+        <article class="card tier">
+          <div>
+            <h3>Starter</h3>
+            <div class="price">COP $500.000 / mes</div>
+            <ul class="features">
+              <li>Diagnóstico inicial + 1 dashboard simple</li>
+              <li>Limpieza y pipeline básico (notebook)</li>
+              <li>Reporte mensual en PDF/Excel</li>
+              <li>1 hora de capacitación</li>
+            </ul>
+          </div>
+          <div style="margin-top:18px; width:100%">
+            <a class="btn btn--primary" href="#contacto">Elegir Starter</a>
+          </div>
+        </article>
+
+        <article class="card tier" style="border:2px solid rgba(0,184,217,0.14)">
+          <div>
+            <h3>Business</h3>
+            <div class="price">COP $1.800.000 / mes</div>
+            <ul class="features">
+              <li>Dashboards interactivos (Power BI)</li>
+              <li>Modelado básico predictivo (serie/ regresión)</li>
+              <li>Automatización de reportes & refresh</li>
+              <li>Soporte y 2 sesiones de mentoría al mes</li>
+            </ul>
+          </div>
+          <div style="margin-top:18px">
+            <a class="btn btn--primary" href="#contacto">Contratar Business</a>
+          </div>
+        </article>
+
+        <article class="card tier">
+          <div>
+            <h3>Enterprise</h3>
+            <div class="price">Desde COP $5.000.000</div>
+            <ul class="features">
+              <li>Integración completa de fuentes (SQL, APIs)</li>
+              <li>Modelos avanzados / MLOps (deploy opcional)</li>
+              <li>Capacitación estratégica de equipos</li>
+              <li>Acuerdo SLA y acompañamiento 24/7</li>
+            </ul>
+          </div>
+          <div style="margin-top:18px">
+            <a class="btn btn--ghost" href="#contacto">Solicitar cotización</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROYECTOS -->
+  <section id="proyectos" class="section" style="padding-top:36px; padding-bottom:36px">
+    <div class="wrap">
+      <h2 class="sec-title">Proyectos & Casos (ejemplos)</h2>
+      <p class="sec-sub">Prototipos y casos aplicados que muestran impacto y reproducibilidad técnica.</p>
+
+      <div class="projects" style="margin-top:18px">
+        <div class="project">
+          <div style="flex:1">
+            <h4>Pronóstico de demanda — Retail</h4>
+            <div class="meta">Reducción de quiebres de stock en 18% | Modelo ARIMA + features comerciales</div>
+          </div>
+          <div class="small">Power BI • Python • PostgreSQL</div>
+        </div>
+
+        <div class="project">
+          <div style="flex:1">
+            <h4>Segmentación de clientes — Servicios</h4>
+            <div class="meta">Clusters basados en RFM y comportamiento | Acciones de retención dirigidas</div>
+          </div>
+          <div class="small">Python • scikit-learn • Looker Studio</div>
+        </div>
+
+        <div class="project">
+          <div style="flex:1">
+            <h4>Automatización de reportes financieros</h4>
+            <div class="meta">Pipeline ETL + envío automático de reportes mensuales</div>
+          </div>
+          <div class="small">Python • Airflow (ops) • Excel</div>
+        </div>
+
+        <div class="project">
+          <div style="flex:1">
+            <h4>Alertas de KPIs — Operaciones</h4>
+            <div class="meta">Monitoreo de KPIs clave con notificaciones a Slack/Email</div>
+          </div>
+          <div class="small">APIs • Power BI • Webhooks</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SOBRE -->
+  <section id="sobre" class="section" style="padding-top:36px">
+    <div class="wrap about">
+      <div>
+        <div class="kicker">Quiénes somos</div>
+        <h2 class="sec-title" style="text-align:left">DavAnalytics Lab</h2>
+        <p class="small" style="color:var(--muted); max-width:760px">
+          Somos un equipo de científicos de datos, ingenieros y analistas enfocados en llevar capacidades analíticas a organizaciones que quieren tomar mejores decisiones. Combinamos técnicas estadísticas rigurosas con ingeniería reproducible para que los resultados sean accionables y sostenibles.
+        </p>
+
+        <ul style="margin-top:14px; color:var(--muted); padding-left:18px">
+          <li>Entrega reproducible: notebooks, repositorio y documentación</li>
+          <li>Enfoque práctico: prototipos rápidos con impacto medible</li>
+          <li>Formación: capacitamos a tu equipo para ganar autonomía</li>
+        </ul>
+      </div>
+
+      <aside class="card">
+        <strong>Valores y promesa</strong>
+        <ul class="hero__list" style="margin-top:10px">
+          <li>• Precisión técnica y foco en resultados</li>
+          <li>• Transparencia metodológica</li>
+          <li>• Entregas reproducibles y documentadas</li>
+          <li>• Acompañamiento en la adopción</li>
+        </ul>
+        <div style="margin-top:12px" class="badge">¿Quieres ver un caso de estudio detallado? Contáctanos</div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- CONTACTO -->
+  <section id="contacto" class="contacto">
+    <div class="wrap contacto-container contacto-container" style="max-width:820px; width:100%">
+      <h2>Contacto</h2>
+      <p class="small">Cuéntanos tu reto y armamos una propuesta técnica y comercial a la medida.</p>
+
+      <p style="margin:8px 0"><strong>Email:</strong> <a href="mailto:contacto@davanalytics.co">contacto@davanalytics.co</a></p>
+      <p style="margin:8px 0"><strong>WhatsApp:</strong> <a href="https://wa.me/573132117013" target="_blank">+57 313 211 7013</a></p>
+      <p style="margin:8px 0"><strong>Ubicación:</strong> Colombia (servicios remotos LATAM)</p>
+
+      <div style="margin-top:14px">
+        <a href="mailto:contacto@davanalytics.co" class="btn-contact">Enviar correo</a>
+        <a href="https://wa.me/573132117013" target="_blank" class="btn-contact" style="margin-left:10px; background:#0A1A2F; color:#fff">Abrir WhatsApp</a>
+      </div>
+
+      <p class="small" style="margin-top:14px; color:var(--muted)">También ofrecemos reuniones técnicas (Calendly integrable) y sesiones de diagnóstico sin costo.</p>
+    </div>
+  </section>
+
+  <footer>
+    © <span id="y"></span> DavAnalytics · Datos que impulsan decisiones
+  </footer>
+
+  <script>
+    // Año dinámico
+    document.getElementById('y').textContent = new Date().getFullYear();
+
+    // Smooth reveal minimal for mobile nav (optional small improvement)
+    (function(){
+      const links = document.querySelectorAll('.nav__links a');
+      links.forEach(a => a.addEventListener('click', () => { if(window.innerWidth < 960){ /* placeholder for nav collapse if implemented */ } }));
+    })();
+  </script>
+</body>
+</html>
